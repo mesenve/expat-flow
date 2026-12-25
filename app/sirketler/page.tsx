@@ -3,7 +3,6 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { CompanyDialog } from "@/components/forms";
 import { EmptyState, PageHeader, SampleNote } from "@/components/page-bits";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { listCompanies } from "@/lib/queries";
 
 export default function CompaniesPage() {
@@ -28,24 +27,21 @@ async function CompaniesBody() {
       {companies.length === 0 ? (
         <EmptyState title="Şirket yok" detail="İlk işvereni ekleyerek personel dosyası açabilirsiniz." />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {companies.map((company) => (
-            <Card key={company.id}>
-              <CardHeader>
-                <CardTitle>{company.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="grid gap-1 text-sm">
-                <p>{company.city || "Şehir yok"}</p>
-                <p>
-                  {company.contact_name || "İrtibat yok"} · {company.contact_phone || "Telefon yok"}
-                </p>
-                <p className="text-muted-foreground">{company.contact_email || "E-posta yok"}</p>
-                <p className="text-muted-foreground">{company.notes}</p>
-                <Link href={`/personel?company=${company.id}`} className="mt-2 underline-offset-4 hover:underline">
-                  {company.personnel_count} personel
-                </Link>
-              </CardContent>
-            </Card>
+            <article key={company.id} className="rounded-3xl bg-card p-5 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-base font-semibold">{company.name}</h2>
+                <span className="rounded-full bg-muted px-2.5 py-1 text-xs">{company.city || "Şehir yok"}</span>
+              </div>
+              <p className="mt-3 text-sm">{company.contact_name || "İrtibat yok"}</p>
+              <p className="text-sm text-muted-foreground">{company.contact_phone || "Telefon yok"}</p>
+              <p className="text-sm text-muted-foreground">{company.contact_email || "E-posta yok"}</p>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{company.notes}</p>
+              <Link href={`/personel?company=${company.id}`} className="mt-4 inline-flex rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
+                {company.personnel_count} personel
+              </Link>
+            </article>
           ))}
         </div>
       )}

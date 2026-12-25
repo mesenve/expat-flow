@@ -3,7 +3,6 @@ import { io } from "next/cache";
 import { RequestDialog } from "@/components/forms";
 import { StatusSelect } from "@/components/ops-client";
 import { EmptyState, PageHeader, SampleNote } from "@/components/page-bits";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, REQUEST_STATUS } from "@/lib/labels";
 import { listCompanies, listPersonnel, listRequests } from "@/lib/queries";
 
@@ -29,35 +28,21 @@ async function RequestsBody() {
       {requests.length === 0 ? (
         <EmptyState title="Talep yok" detail="İşverenden gelen ilk talebi kaydedin." />
       ) : (
-        <div className="rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Talep</TableHead>
-                <TableHead>Şirket</TableHead>
-                <TableHead>Son tarih</TableHead>
-                <TableHead>Durum</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {requests.map((request) => (
-                <TableRow key={request.id}>
-                  <TableCell>
-                    <div className="font-medium">{request.title}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {request.detail}
-                      {request.full_name ? ` · ${request.full_name}` : ""}
-                    </div>
-                  </TableCell>
-                  <TableCell>{request.company_name}</TableCell>
-                  <TableCell>{formatDate(request.due_on)}</TableCell>
-                  <TableCell>
-                    <StatusSelect action="request.update" id={request.id} value={request.status} options={REQUEST_STATUS} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid gap-3">
+          {requests.map((request) => (
+            <article key={request.id} className="grid gap-3 rounded-3xl bg-card p-4 shadow-sm md:grid-cols-[1.5fr_1fr_7rem_10rem] md:items-center">
+              <div>
+                <p className="font-medium">{request.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {request.detail}
+                  {request.full_name ? ` · ${request.full_name}` : ""}
+                </p>
+              </div>
+              <p className="text-sm">{request.company_name}</p>
+              <p className="text-sm">{formatDate(request.due_on)}</p>
+              <StatusSelect action="request.update" id={request.id} value={request.status} options={REQUEST_STATUS} />
+            </article>
+          ))}
         </div>
       )}
     </>

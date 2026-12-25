@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const fieldClass =
-  "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-9 w-full rounded-2xl border-0 bg-muted px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export async function postOps(payload: Record<string, unknown>) {
   const response = await fetch("/api/ops", {
@@ -102,7 +102,7 @@ export function OpsDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {children(() => setOpen(false))}
-        <DialogClose render={<Button variant="outline" type="button" />}>Vazgeç</DialogClose>
+        <DialogClose render={<Button variant="outline" type="button" className="w-full" />}>Vazgeç</DialogClose>
       </DialogContent>
     </Dialog>
   );

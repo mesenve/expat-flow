@@ -13,10 +13,10 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight">{title}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
       {action}
     </div>
@@ -25,27 +25,47 @@ export function PageHeader({
 
 export function SampleNote() {
   return (
-    <p className="mb-4 rounded-lg border border-dashed bg-card px-3 py-2 text-sm text-muted-foreground">
-      Ekrandaki ilk kayıtlar örnek veridir. Pasaport numaraları yer tutucudur; gerçek özlük belgesi bu sisteme yüklenmez.
+    <p className="mb-5 inline-flex rounded-full bg-white/80 px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
+      İlk kayıtlar örnek veridir. Pasaport numaraları yer tutucudur.
     </p>
   );
 }
 
 export function EmptyState({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-xl border bg-card px-4 py-10 text-center">
+    <div className="rounded-3xl bg-card px-4 py-12 text-center shadow-sm">
       <p className="font-medium">{title}</p>
       <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
     </div>
   );
 }
 
+export function Panel({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-3xl bg-card p-4 shadow-sm sm:p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function ExpiryBadge({ date, today }: { date: string | null; today: string }) {
   const level = expiryLevel(date, today);
   if (!date) return <span className="text-muted-foreground">—</span>;
-  if (!level) return <span>{formatDate(date)}</span>;
+  if (!level) return <span className="text-sm">{formatDate(date)}</span>;
   return (
-    <Badge variant={level === "doldu" ? "destructive" : "secondary"}>
+    <Badge variant={level === "doldu" ? "destructive" : "secondary"} className="h-6 rounded-full px-2.5">
       {formatDate(date)} · {level === "doldu" ? "süresi doldu" : "yaklaşıyor"}
     </Badge>
   );

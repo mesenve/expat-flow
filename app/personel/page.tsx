@@ -5,7 +5,6 @@ import { EmptyState, ExpiryBadge, PageHeader, PersonLink, SampleNote } from "@/c
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { labelOf, PERSONNEL_STATUS } from "@/lib/labels";
 import { listCompanies, listPersonnel, todayIstanbul } from "@/lib/queries";
 
@@ -44,14 +43,14 @@ async function PersonnelBody({
   return (
     <>
       <PageHeader
-        title="Personel dosyaları"
-        description="Pasaport, izin, sözleşme ve evrak durumunu kişi bazında takip edin."
+        title="Personel"
+        description="Her dosyada pasaport, izin ve evrak durumunu birlikte görün."
         action={<PersonnelDialog companies={companies} />}
       />
       <SampleNote />
-      <form className="mb-4 grid gap-2 sm:grid-cols-4" method="get">
-        <Input name="q" placeholder="Ad, uyruk veya pasaport" defaultValue={q} />
-        <select name="status" defaultValue={status} className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm">
+      <form className="mb-4 grid gap-2 rounded-3xl bg-card p-3 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr_auto]" method="get">
+        <Input name="q" placeholder="Ad, uyruk veya pasaport" defaultValue={q} className="h-10 rounded-2xl bg-muted/60" />
+        <select name="status" defaultValue={status} className="h-10 rounded-2xl border-0 bg-muted/60 px-3 text-sm">
           <option value="">Tüm durumlar</option>
           {Object.entries(PERSONNEL_STATUS).map(([key, label]) => (
             <option key={key} value={key}>
@@ -62,7 +61,7 @@ async function PersonnelBody({
         <select
           name="company"
           defaultValue={companyId ? String(companyId) : ""}
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          className="h-10 rounded-2xl border-0 bg-muted/60 px-3 text-sm"
         >
           <option value="">Tüm şirketler</option>
           {companies.map((company) => (
@@ -71,74 +70,39 @@ async function PersonnelBody({
             </option>
           ))}
         </select>
-        <Button type="submit" variant="outline">
+        <Button type="submit" className="h-10 rounded-2xl px-4">
           Filtrele
         </Button>
       </form>
       {people.length === 0 ? (
         <EmptyState title="Personel bulunamadı" detail="Filtreyi değiştirin veya yeni bir dosya açın." />
       ) : (
-        <>
-        <div className="grid gap-3 md:hidden">
+        <div className="grid gap-3">
           {people.map((person) => (
-            <article key={person.id} className="rounded-xl border bg-card p-4">
-              <PersonLink id={person.id} name={person.full_name} />
-              <p className="mt-1 text-sm text-muted-foreground">
-                {person.company_name} · {person.nationality}
-              </p>
-              <p className="mt-2 text-sm">{labelOf(PERSONNEL_STATUS, person.status)}</p>
-              <div className="mt-2 grid gap-1 text-sm">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-foreground">Pasaport</span>
-                  <ExpiryBadge date={person.passport_expires_on} today={today} />
-                </p>
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-foreground">Çalışma izni</span>
-                  <ExpiryBadge date={person.permit_until} today={today} />
+            <article key={person.id} className="grid gap-3 rounded-3xl bg-card p-4 shadow-sm md:grid-cols-[minmax(0,1.4fr)_11rem_13rem_12rem] md:items-center">
+              <div>
+                <PersonLink id={person.id} name={person.full_name} />
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {person.company_name} · {person.nationality}
                 </p>
               </div>
-              <p className="mt-2 text-sm">{person.missing_docs === 0 ? "Evrak tamam" : `${person.missing_docs} eksik evrak`}</p>
+              <div className="text-sm">
+                <p className="text-xs text-muted-foreground">Pasaport</p>
+                <ExpiryBadge date={person.passport_expires_on} today={today} />
+              </div>
+              <div className="text-sm">
+                <p className="text-xs text-muted-foreground">Çalışma izni</p>
+                <ExpiryBadge date={person.permit_until} today={today} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                <Badge variant="secondary" className="rounded-full">{labelOf(PERSONNEL_STATUS, person.status)}</Badge>
+                <span className="rounded-full bg-muted px-2.5 py-1 text-xs">
+                  {person.missing_docs === 0 ? "Evrak tamam" : `${person.missing_docs} eksik`}
+                </span>
+              </div>
             </article>
           ))}
         </div>
-        <div className="hidden rounded-xl border bg-card md:block">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Personel</TableHead>
-                <TableHead>Şirket</TableHead>
-                <TableHead>Durum</TableHead>
-                <TableHead>Pasaport</TableHead>
-                <TableHead>İzin</TableHead>
-                <TableHead>Evrak</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {people.map((person) => (
-                <TableRow key={person.id}>
-                  <TableCell>
-                    <PersonLink id={person.id} name={person.full_name} />
-                    <div className="text-xs text-muted-foreground">
-                      {person.nationality} · {person.job_title || "Görev yok"}
-                    </div>
-                  </TableCell>
-                  <TableCell>{person.company_name}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{labelOf(PERSONNEL_STATUS, person.status)}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <ExpiryBadge date={person.passport_expires_on} today={today} />
-                  </TableCell>
-                  <TableCell>
-                    <ExpiryBadge date={person.permit_until} today={today} />
-                  </TableCell>
-                  <TableCell>{person.missing_docs === 0 ? "Tamam" : `${person.missing_docs} eksik`}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        </>
       )}
     </>
   );

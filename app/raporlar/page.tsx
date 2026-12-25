@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { EmptyState, PageHeader, SampleNote } from "@/components/page-bits";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { reportRows } from "@/lib/queries";
 
 export default function ReportsPage() {
@@ -17,39 +16,34 @@ async function ReportsBody() {
   const rows = await reportRows();
   return (
     <>
-      <PageHeader
-        title="Şirket raporu"
-        description="Her işveren için personel sayısı, eksik evrak ve 60 gün içinde bitecek çalışma izinleri."
-      />
+      <PageHeader title="Raporlar" description="Her işveren için personel, eksik evrak ve yaklaşan izin bitişleri." />
       <SampleNote />
       {rows.length === 0 ? (
         <EmptyState title="Rapor için kayıt yok" detail="Önce şirket ve personel ekleyin." />
       ) : (
-        <div className="rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Şirket</TableHead>
-                <TableHead>Personel</TableHead>
-                <TableHead>Çalışan</TableHead>
-                <TableHead>Eksik evrak</TableHead>
-                <TableHead>60 günde biten izin</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.company_name}>
-                  <TableCell className="font-medium">{row.company_name}</TableCell>
-                  <TableCell>{row.personnel}</TableCell>
-                  <TableCell>{row.working}</TableCell>
-                  <TableCell>{row.missing_docs}</TableCell>
-                  <TableCell>{row.permits_soon}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {rows.map((row) => (
+            <article key={row.company_name} className="rounded-3xl bg-card p-5 shadow-sm">
+              <h2 className="text-base font-semibold">{row.company_name}</h2>
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <Metric label="Personel" value={row.personnel} />
+                <Metric label="Çalışan" value={row.working} />
+                <Metric label="Eksik evrak" value={row.missing_docs} />
+                <Metric label="60 günde biten izin" value={row.permits_soon} />
+              </dl>
+            </article>
+          ))}
         </div>
       )}
     </>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-2xl bg-muted/70 px-3 py-3">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+    </div>
   );
 }
