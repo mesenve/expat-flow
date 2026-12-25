@@ -15,19 +15,11 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="font-heading text-4xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
       {action}
     </div>
-  );
-}
-
-export function SampleNote() {
-  return (
-    <p className="mb-5 inline-flex rounded-full bg-white/80 px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
-      İlk kayıtlar örnek veridir. Pasaport numaraları yer tutucudur.
-    </p>
   );
 }
 
@@ -50,7 +42,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl bg-card p-4 shadow-sm sm:p-5">
+    <section className="rounded-[28px] bg-white p-4 shadow-sm sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {action}

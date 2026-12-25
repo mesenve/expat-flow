@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { EmptyState, PageHeader, SampleNote } from "@/components/page-bits";
+import { EmptyState, PageHeader } from "@/components/page-bits";
 import { reportRows } from "@/lib/queries";
 
 export default function ReportsPage() {
@@ -17,7 +17,6 @@ async function ReportsBody() {
   return (
     <>
       <PageHeader title="Raporlar" description="Her işveren için personel, eksik evrak ve yaklaşan izin bitişleri." />
-      <SampleNote />
       {rows.length === 0 ? (
         <EmptyState title="Rapor için kayıt yok" detail="Önce şirket ve personel ekleyin." />
       ) : (

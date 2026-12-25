@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { EmptyState, ExpiryBadge, PageHeader, PersonLink, SampleNote } from "@/components/page-bits";
+import { EmptyState, ExpiryBadge, PageHeader, PersonLink } from "@/components/page-bits";
 import { Badge } from "@/components/ui/badge";
 import { labelOf, PERMIT_KIND, PERMIT_STATUS } from "@/lib/labels";
 import { listPermits, todayIstanbul } from "@/lib/queries";
@@ -19,7 +19,6 @@ async function PermitsBody() {
   return (
     <>
       <PageHeader title="Çalışma izinleri" description="Başvuru, onay ve yenileme tarihlerini kişi dosyasından güncelleyin." />
-      <SampleNote />
       {permits.length === 0 ? (
         <EmptyState title="İzin kaydı yok" detail="Personel dosyasından ilk başvuru veya yenileme açın." />
       ) : (

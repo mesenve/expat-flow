@@ -8,6 +8,7 @@ import {
   PermitEditor,
   PersonEditor,
 } from "@/components/forms";
+import { PersonAvatar } from "@/components/person-avatar";
 import { ExpiryBadge, PageHeader } from "@/components/page-bits";
 import { StatusSelect } from "@/components/ops-client";
 import { Badge } from "@/components/ui/badge";
@@ -44,11 +45,14 @@ async function PersonnelDetailBody({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader
-        title={person.full_name}
-        description={`${person.company_name} · ${person.nationality} · ${person.passport_no}`}
-        action={<Badge variant="outline">{labelOf(PERSONNEL_STATUS, person.status)}</Badge>}
-      />
+      <div className="mb-2 flex items-center gap-3">
+        <PersonAvatar name={person.full_name} size="lg" />
+        <PageHeader
+          title={person.full_name}
+          description={`${person.company_name} · ${person.nationality} · ${person.passport_no}`}
+          action={<Badge variant="outline">{labelOf(PERSONNEL_STATUS, person.status)}</Badge>}
+        />
+      </div>
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="grid gap-4">
           <Card>

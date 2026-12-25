@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { RequestDialog } from "@/components/forms";
 import { StatusSelect } from "@/components/ops-client";
-import { EmptyState, PageHeader, SampleNote } from "@/components/page-bits";
+import { EmptyState, PageHeader } from "@/components/page-bits";
 import { formatDate, REQUEST_STATUS } from "@/lib/labels";
 import { listCompanies, listPersonnel, listRequests } from "@/lib/queries";
 
@@ -24,7 +24,6 @@ async function RequestsBody() {
         description="Şirketlerden gelen kadro, evrak ve yenileme taleplerini kapanana kadar takip edin."
         action={<RequestDialog companies={companies} people={people} />}
       />
-      <SampleNote />
       {requests.length === 0 ? (
         <EmptyState title="Talep yok" detail="İşverenden gelen ilk talebi kaydedin." />
       ) : (

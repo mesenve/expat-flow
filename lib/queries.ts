@@ -215,6 +215,43 @@ export async function dashboard() {
   return { today, counts, people, processes, requests };
 }
 
+export async function originPeople() {
+  return sql<{
+    id: number;
+    full_name: string;
+    nationality: string;
+    job_title: string;
+    status: string;
+    arrival_on: string | null;
+    passport_expires_on: string | null;
+    company_name: string;
+    missing_docs: number;
+  }>(`
+    select
+      p.id, p.full_name, p.nationality, p.job_title, p.status,
+      p.arrival_on::text, p.passport_expires_on::text, c.name as company_name,
+      (select count(*)::int from documents d where d.personnel_id = p.id and d.status <> 'tamam') as missing_docs
+    from personnel p
+    join companies c on c.id = p.company_id
+    order by p.arrival_on nulls last, p.full_name
+  `);
+}
+
+export async function calendarBoard() {
+  const today = await todayIstanbul();
+  const [people, contracts, permits, processes] = await Promise.all([
+    listPersonnel({}),
+    sql<{ personnel_id: number; starts_on: string; ends_on: string }>(
+      `select personnel_id, starts_on::text, ends_on::text from contracts where status = 'aktif'`,
+    ),
+    sql<{ personnel_id: number; valid_until: string }>(
+      `select personnel_id, valid_until::text from work_permits where status = 'onaylandi' and valid_until is not null`,
+    ),
+    listProcesses(),
+  ]);
+  return { today, people, contracts, permits, processes };
+}
+
 export async function reportRows() {
   return sql<{
     company_name: string;

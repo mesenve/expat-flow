@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { PersonnelDialog } from "@/components/forms";
-import { EmptyState, ExpiryBadge, PageHeader, PersonLink, SampleNote } from "@/components/page-bits";
+import { EmptyState, ExpiryBadge, PageHeader, PersonLink } from "@/components/page-bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PersonAvatar } from "@/components/person-avatar";
 import { labelOf, PERSONNEL_STATUS } from "@/lib/labels";
 import { listCompanies, listPersonnel, todayIstanbul } from "@/lib/queries";
 
@@ -47,7 +48,6 @@ async function PersonnelBody({
         description="Her dosyada pasaport, izin ve evrak durumunu birlikte görün."
         action={<PersonnelDialog companies={companies} />}
       />
-      <SampleNote />
       <form className="mb-4 grid gap-2 rounded-3xl bg-card p-3 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr_auto]" method="get">
         <Input name="q" placeholder="Ad, uyruk veya pasaport" defaultValue={q} className="h-10 rounded-2xl bg-muted/60" />
         <select name="status" defaultValue={status} className="h-10 rounded-2xl border-0 bg-muted/60 px-3 text-sm">
@@ -80,11 +80,14 @@ async function PersonnelBody({
         <div className="grid gap-3">
           {people.map((person) => (
             <article key={person.id} className="grid gap-3 rounded-3xl bg-card p-4 shadow-sm md:grid-cols-[minmax(0,1.4fr)_11rem_13rem_12rem] md:items-center">
-              <div>
-                <PersonLink id={person.id} name={person.full_name} />
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {person.company_name} · {person.nationality}
-                </p>
+              <div className="flex items-center gap-3">
+                <PersonAvatar name={person.full_name} />
+                <div>
+                  <PersonLink id={person.id} name={person.full_name} />
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {person.company_name} · {person.nationality}
+                  </p>
+                </div>
               </div>
               <div className="text-sm">
                 <p className="text-xs text-muted-foreground">Pasaport</p>

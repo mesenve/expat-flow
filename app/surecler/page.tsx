@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { ProcessDialog } from "@/components/forms";
 import { StatusSelect } from "@/components/ops-client";
-import { EmptyState, PageHeader, PersonLink, SampleNote } from "@/components/page-bits";
+import { EmptyState, PageHeader, PersonLink } from "@/components/page-bits";
 import { formatDate, labelOf, PROCESS_KIND, PROCESS_STATUS } from "@/lib/labels";
 import { listPersonnel, listProcesses, todayIstanbul } from "@/lib/queries";
 
@@ -24,7 +24,6 @@ async function ProcessesBody() {
         description="Konsolosluk, çalışma izni, oturma, noter ve SGK adımlarını son tarihe göre izleyin."
         action={<ProcessDialog people={people} />}
       />
-      <SampleNote />
       {processes.length === 0 ? (
         <EmptyState title="Süreç yok" detail="Yeni bir konsolosluk veya izin adımı ekleyin." />
       ) : (

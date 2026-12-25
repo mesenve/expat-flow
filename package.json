@@ -7,7 +7,7 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start -H 127.0.0.1 -p 43147",
     "lint": "eslint",
-    "check": "node --experimental-strip-types scripts/check-alerts.ts"
+    "check": "node --experimental-strip-types scripts/check-alerts.ts && node --experimental-strip-types scripts/check-origins.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
