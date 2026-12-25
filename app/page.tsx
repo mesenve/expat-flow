@@ -37,14 +37,20 @@ async function HomeBody() {
   const openCount = overdue.length + missing.length + data.requests.filter((request) => request.status !== "kapandi").length;
   const days = Array.from({ length: 21 }, (_, index) => {
     const iso = addDays(data.today, index);
-    const count =
-      alerts.filter((alert) => alert.date === iso).length +
-      data.processes.filter((process) => process.status !== "tamam" && process.due_on === iso).length +
-      data.requests.filter((request) => request.status !== "kapandi" && request.due_on === iso).length;
+    const items = [
+      ...alerts.filter((alert) => alert.date === iso).map((alert) => `${alert.label} · ${alert.personName}`),
+      ...data.processes
+        .filter((process) => process.status !== "tamam" && process.due_on === iso)
+        .map((process) => `Süreç · ${process.title}`),
+      ...data.requests
+        .filter((request) => request.status !== "kapandi" && request.due_on === iso)
+        .map((request) => `Talep · ${request.title}`),
+    ];
     return {
       iso,
       label: new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)),
-      count,
+      count: items.length,
+      items,
     };
   });
   const statuses = Object.keys(PERSONNEL_STATUS).flatMap((status) => {
@@ -90,7 +96,7 @@ async function HomeBody() {
   return (
     <>
       <HomeDashboard
-        headline={`Bugün ${openCount} iş takip istiyor. Evrakı tam dosya oranı`}
+        headline={openCount === 0 ? "Bugün takip isteyen iş yok" : `Bugün ${openCount} iş takip istiyor`}
         health={health}
         personnel={data.counts.personnel}
         working={data.counts.working}

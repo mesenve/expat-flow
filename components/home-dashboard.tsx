@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BrandMark, PersonAvatar } from "@/components/person-avatar";
 
-export type HomeDay = { iso: string; label: string; count: number };
+export type HomeDay = { iso: string; label: string; count: number; items: string[] };
 export type HomeSlice = { label: string; count: number };
 export type HomePriority = { key: string; title: string; meta: string; href: string; tone: string; personName?: string };
 export type HomeCompany = { name: string; count: number };
@@ -38,7 +38,7 @@ export function HomeDashboard({
   priorities: HomePriority[];
   employers: HomeCompany[];
 }) {
-  const [activeDay, setActiveDay] = useState<HomeDay | null>(null);
+  const [activeDay, setActiveDay] = useState<HomeDay | null>(() => days.find((day) => day.count > 0) ?? days[0] ?? null);
   const peak = Math.max(1, ...days.map((day) => day.count));
   const spark = sparkPath(days.map((day) => day.count));
 
@@ -49,13 +49,15 @@ export function HomeDashboard({
       <section className="grid gap-3 xl:grid-cols-[1.35fr_0.8fr_0.85fr]">
         <article className="rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(23,23,23,0.04)] sm:p-6">
           <p className="max-w-md text-[28px] font-semibold leading-tight tracking-tight text-[#171717] sm:text-[32px]">{headline}</p>
-          <p className="mt-5 bg-[linear-gradient(90deg,#171717_0%,#8a6a00_55%,#f0c419_100%)] bg-clip-text text-6xl font-semibold tracking-tight text-transparent sm:text-7xl">
+          <p className="mt-4 text-sm text-[#5c5c5c]">Evrakı tam dosya oranı</p>
+          <p className="mt-1 bg-[linear-gradient(90deg,#171717_0%,#8a6a00_55%,#f0c419_100%)] bg-clip-text text-6xl font-semibold tracking-tight text-transparent sm:text-7xl">
             {health}
             <span className="ml-1 text-3xl">%</span>
           </p>
-          <svg viewBox="0 0 320 72" className="mt-2 h-16 w-full" aria-hidden="true">
+          <svg viewBox="0 0 320 72" className="mt-2 h-16 w-full" role="img" aria-label="Önümüzdeki 21 günde tarih sayısı">
             <path d={spark} fill="none" stroke="#f0c419" strokeWidth="3" strokeLinecap="round" />
           </svg>
+          <p className="mt-1 text-xs text-[#8a8a8a]">Çizgi, önümüzdeki 21 günün tarih sayısını gösterir.</p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#5c5c5c]">
             <span>Personel <b className="text-[#171717]">{personnel}</b></span>
             <span>Çalışan <b className="text-[#171717]">{working}</b></span>
@@ -98,7 +100,7 @@ export function HomeDashboard({
       </section>
 
       <section className="mt-3 grid gap-3 xl:grid-cols-[1.25fr_0.75fr]">
-        <article className="rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(23,23,23,0.04)]">
+        <article className="flex h-full flex-col rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(23,23,23,0.04)]">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="text-lg font-semibold tracking-tight">Yaklaşan tarih yoğunluğu</h2>
@@ -106,36 +108,50 @@ export function HomeDashboard({
             </div>
             <Link href="/takvim" className="text-xs text-[#5c5c5c]">Takvim</Link>
           </div>
-          <div className="relative mt-5 overflow-x-auto">
+          <div className="mt-5 overflow-x-auto">
             <div className="grid gap-1 sm:gap-2" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
-              {days.map((day) => (
-                <button
-                  key={day.iso}
-                  type="button"
-                  className="grid justify-items-center gap-1.5"
-                  onMouseEnter={() => setActiveDay(day)}
-                  onFocus={() => setActiveDay(day)}
-                  onClick={() => setActiveDay(day)}
-                >
-                  {Array.from({ length: 6 }, (_, row) => {
-                    const filled = day.count > 0 && row >= 6 - Math.min(6, day.count + 1);
-                    const hot = filled && day.count >= peak;
-                    return (
-                      <span
-                        key={row}
-                        className={`size-2 rounded-full sm:size-3 ${hot ? "bg-[#171717]" : filled ? "bg-[#f0c419]" : "bg-[#f1f1ee]"}`}
-                      />
-                    );
-                  })}
-                  <span className="mt-1 text-[10px] text-[#8a8a8a]">{day.iso.slice(8)}</span>
-                </button>
-              ))}
+              {days.map((day) => {
+                const selected = activeDay?.iso === day.iso;
+                const monthStart = day.iso.endsWith("-01") || day.iso === days[0]?.iso;
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`${day.label}, ${day.count} tarih`}
+                    className={`grid min-w-0 justify-items-center gap-1.5 rounded-xl py-1 ${selected ? "bg-[#fff8d6]" : ""}`}
+                    onMouseEnter={() => setActiveDay(day)}
+                    onFocus={() => setActiveDay(day)}
+                    onClick={() => setActiveDay(day)}
+                  >
+                    {Array.from({ length: 6 }, (_, row) => {
+                      const filled = day.count > 0 && row >= 6 - Math.min(6, day.count + 1);
+                      const hot = filled && day.count >= peak;
+                      return (
+                        <span
+                          key={row}
+                          className={`size-2 rounded-full sm:size-3 ${hot ? "bg-[#171717]" : filled ? "bg-[#f0c419]" : "bg-[#f1f1ee]"}`}
+                        />
+                      );
+                    })}
+                    <span className="mt-1 text-[10px] leading-none text-[#8a8a8a]">{day.iso.slice(8)}</span>
+                    <span className="h-3 text-[9px] leading-none text-[#b0b0b0]">{monthStart ? monthShort(day.iso) : ""}</span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
+          <div className="mt-auto border-t border-[#f1f1ee] pt-4">
             {activeDay ? (
-              <div className="pointer-events-none absolute left-4 top-2 rounded-2xl bg-white px-3 py-2 text-sm shadow-lg ring-1 ring-black/5">
-                <p className="font-medium">{activeDay.label}</p>
-                <p className="text-[#5c5c5c]">{activeDay.count} tarih</p>
-              </div>
+              <>
+                <p className="text-sm font-medium text-[#171717]">
+                  {activeDay.label}
+                  <span className="ml-2 font-normal text-[#5c5c5c]">{activeDay.count} tarih</span>
+                </p>
+                <p className="mt-1 text-sm text-[#5c5c5c]">
+                  {activeDay.items.length ? activeDay.items.join(" · ") : "Bu günde kayıtlı tarih yok."}
+                </p>
+              </>
             ) : null}
           </div>
         </article>
@@ -258,6 +274,10 @@ function FanChart({ slices }: { slices: HomeSlice[] }) {
       <p className="sr-only">{total} dosya</p>
     </div>
   );
+}
+
+function monthShort(iso: string) {
+  return new Intl.DateTimeFormat("tr-TR", { month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 }
 
 function sparkPath(values: number[]) {
