@@ -29,7 +29,7 @@ const filters = [
   ["aday", "Aday"],
 ] as const;
 
-export function OriginStory({ people, today }: { people: OriginPerson[]; today: string }) {
+export function OriginStory({ people, today, showStatusFilters = true }: { people: OriginPerson[]; today: string; showStatusFilters?: boolean }) {
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -89,22 +89,24 @@ export function OriginStory({ people, today }: { people: OriginPerson[]; today: 
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        {filters.map(([value, label]) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => {
-              setStatus(value);
-              setPlaying(false);
-              const next = people.filter((person) => !value || person.status === value);
-              const ids = [...new Set(next.map((person) => countryId(person.nationality)).filter(Boolean))];
-              setSelected(ids.length === 1 ? ids[0] ?? null : null);
-            }}
-            className={`rounded-full px-3 py-1.5 text-sm ${status === value ? "bg-[#262625] text-white" : "bg-white text-[#262625] ring-1 ring-black/10"}`}
-          >
-            {label}
-          </button>
-        ))}
+        {showStatusFilters
+          ? filters.map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => {
+                  setStatus(value);
+                  setPlaying(false);
+                  const next = people.filter((person) => !value || person.status === value);
+                  const ids = [...new Set(next.map((person) => countryId(person.nationality)).filter(Boolean))];
+                  setSelected(ids.length === 1 ? ids[0] ?? null : null);
+                }}
+                className={`rounded-full px-3 py-1.5 text-sm ${status === value ? "bg-[#262625] text-white" : "bg-white text-[#262625] ring-1 ring-black/10"}`}
+              >
+                {label}
+              </button>
+            ))
+          : null}
         <button
           type="button"
           onClick={() => {

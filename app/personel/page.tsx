@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { PersonnelDialog } from "@/components/forms";
+import { OriginStory } from "@/components/origin-story";
 import { EmptyState, ExpiryBadge, PageHeader, PersonLink } from "@/components/page-bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,11 +11,9 @@ import { PersonAvatar } from "@/components/person-avatar";
 import { labelOf, PERSONNEL_STATUS } from "@/lib/labels";
 import { listCompanies, listPersonnel, todayIstanbul } from "@/lib/queries";
 
-export default function PersonnelPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; status?: string; company?: string }>;
-}) {
+type PersonnelQuery = { q?: string; status?: string; company?: string; gorunum?: string };
+
+export default function PersonnelPage({ searchParams }: { searchParams: Promise<PersonnelQuery> }) {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Kayıtlar yükleniyor…</p>}>
       <PersonnelBody searchParams={searchParams} />
@@ -21,16 +21,13 @@ export default function PersonnelPage({
   );
 }
 
-async function PersonnelBody({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; status?: string; company?: string }>;
-}) {
+async function PersonnelBody({ searchParams }: { searchParams: Promise<PersonnelQuery> }) {
   await io();
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q : "";
   const status = typeof params.status === "string" ? params.status : "";
   const companyId = typeof params.company === "string" ? Number(params.company) : undefined;
+  const mapView = params.gorunum === "harita";
   const [people, companies, today] = await Promise.all([
     listPersonnel({
       q: q || undefined,
@@ -40,15 +37,32 @@ async function PersonnelBody({
     listCompanies(),
     todayIstanbul(),
   ]);
+  const listHref = personnelHref({ q, status, company: companyId });
+  const mapHref = personnelHref({ q, status, company: companyId, map: true });
 
   return (
     <>
       <PageHeader
         title="Personel"
-        description="Her dosyada pasaport, izin ve evrak durumunu birlikte görün."
+        description="Aynı kayıtları liste veya harita olarak görün. Haritada bir ülkeye dokununca o kişilerin hikayesi açılır."
         action={<PersonnelDialog companies={companies} />}
       />
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Link
+          href={listHref}
+          className={`rounded-full px-3 py-1.5 text-sm ${mapView ? "bg-white text-[#262625] ring-1 ring-black/10" : "bg-[#262625] text-white"}`}
+        >
+          Liste
+        </Link>
+        <Link
+          href={mapHref}
+          className={`rounded-full px-3 py-1.5 text-sm ${mapView ? "bg-[#262625] text-white" : "bg-white text-[#262625] ring-1 ring-black/10"}`}
+        >
+          Harita
+        </Link>
+      </div>
       <form className="mb-4 grid gap-2 rounded-3xl bg-card p-3 shadow-sm sm:grid-cols-[1.4fr_1fr_1fr_auto]" method="get">
+        {mapView ? <input type="hidden" name="gorunum" value="harita" /> : null}
         <Input name="q" placeholder="Ad, uyruk veya pasaport" defaultValue={q} className="h-10 rounded-2xl bg-muted/60" />
         <select name="status" defaultValue={status} className="h-10 rounded-2xl border-0 bg-muted/60 px-3 text-sm">
           <option value="">Tüm durumlar</option>
@@ -76,6 +90,8 @@ async function PersonnelBody({
       </form>
       {people.length === 0 ? (
         <EmptyState title="Personel bulunamadı" detail="Filtreyi değiştirin veya yeni bir dosya açın." />
+      ) : mapView ? (
+        <OriginStory people={people} today={today} showStatusFilters={false} />
       ) : (
         <div className="grid gap-3">
           {people.map((person) => (
@@ -109,4 +125,14 @@ async function PersonnelBody({
       )}
     </>
   );
+}
+
+function personnelHref({ q, status, company, map }: { q: string; status: string; company?: number; map?: boolean }) {
+  const search = new URLSearchParams();
+  if (q) search.set("q", q);
+  if (status) search.set("status", status);
+  if (company && Number.isInteger(company)) search.set("company", String(company));
+  if (map) search.set("gorunum", "harita");
+  const query = search.toString();
+  return query ? `/personel?${query}` : "/personel";
 }

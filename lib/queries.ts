@@ -28,6 +28,7 @@ export type PersonnelRow = {
   missing_docs: number;
   permit_until: string | null;
   contract_until: string | null;
+  arrival_on: string | null;
 };
 
 const TODAY = `(now() at time zone 'Europe/Istanbul')::date`;
@@ -70,7 +71,8 @@ export async function listPersonnel(filters: { q?: string; status?: string; comp
       p.visa_expires_on::text, p.residence_expires_on::text,
       (select count(*)::int from documents d where d.personnel_id = p.id and d.status <> 'tamam') as missing_docs,
       (select w.valid_until::text from work_permits w where w.personnel_id = p.id and w.status = 'onaylandi' order by w.valid_until desc nulls last limit 1) as permit_until,
-      (select k.ends_on::text from contracts k where k.personnel_id = p.id and k.status = 'aktif' order by k.ends_on desc limit 1) as contract_until
+      (select k.ends_on::text from contracts k where k.personnel_id = p.id and k.status = 'aktif' order by k.ends_on desc limit 1) as contract_until,
+      p.arrival_on::text
     from personnel p
     join companies c on c.id = p.company_id
     where ${clauses.join(" and ")}
@@ -213,28 +215,6 @@ export async function dashboard() {
   const processes = await listProcesses();
   const requests = await listRequests();
   return { today, counts, people, processes, requests };
-}
-
-export async function originPeople() {
-  return sql<{
-    id: number;
-    full_name: string;
-    nationality: string;
-    job_title: string;
-    status: string;
-    arrival_on: string | null;
-    passport_expires_on: string | null;
-    company_name: string;
-    missing_docs: number;
-  }>(`
-    select
-      p.id, p.full_name, p.nationality, p.job_title, p.status,
-      p.arrival_on::text, p.passport_expires_on::text, c.name as company_name,
-      (select count(*)::int from documents d where d.personnel_id = p.id and d.status <> 'tamam') as missing_docs
-    from personnel p
-    join companies c on c.id = p.company_id
-    order by p.arrival_on nulls last, p.full_name
-  `);
 }
 
 export async function calendarBoard() {

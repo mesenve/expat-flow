@@ -22,6 +22,5 @@ npm run check
 ## Sayfalar
 
 - Özet: yaklaşan bitişler, eksik evrak, geciken süreç, açık talep
-- Personel: dosya, evrak listesi, izin, sözleşme, not
-- Harita: personelin geldiği ülkeler ve seçilen ülkenin hikayesi
+- Personel: aynı kayıtlar liste veya harita olarak; dosya, evrak, izin, sözleşme, not ve ülke hikayesi
 - Şirketler, çalışma izinleri, resmi süreçler, işveren talepleri, rapor

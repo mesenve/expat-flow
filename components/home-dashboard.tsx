@@ -163,7 +163,7 @@ export function HomeDashboard({
               <h2 className="text-lg font-semibold tracking-tight">Dosya dağılımı</h2>
               <p className="text-sm text-[#5c5c5c]">Personel durumuna göre.</p>
             </div>
-            <Link href="/harita" className="text-xs text-[#5c5c5c]">Harita</Link>
+            <Link href="/personel?gorunum=harita" className="text-xs text-[#5c5c5c]">Harita</Link>
           </div>
           <FanChart slices={slices} />
           <ul className="mt-2 grid gap-1.5">
@@ -208,7 +208,7 @@ export function HomeDashboard({
         <article className="rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(23,23,23,0.04)]">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold tracking-tight">İşveren kadrosu</h2>
-            <Link href="/harita" className="rounded-full bg-[#fff4c2] px-2.5 py-1 text-xs font-medium text-[#171717]">Harita</Link>
+            <Link href="/personel?gorunum=harita" className="rounded-full bg-[#fff4c2] px-2.5 py-1 text-xs font-medium text-[#171717]">Harita</Link>
           </div>
           <ul className="grid gap-3">
             {employers.map((company) => (
