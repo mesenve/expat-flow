@@ -108,11 +108,12 @@ export function HomeDashboard({
             </div>
             <Link href="/takvim" className="text-xs text-[#5c5c5c]">Takvim</Link>
           </div>
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-5 flex flex-1 flex-col justify-center overflow-x-auto">
             <div className="grid gap-1 sm:gap-2" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
-              {days.map((day) => {
+              {days.map((day, index) => {
                 const selected = activeDay?.iso === day.iso;
                 const monthStart = day.iso.endsWith("-01") || day.iso === days[0]?.iso;
+                const showDay = selected || monthStart || index === days.length - 1 || index % 5 === 0;
                 return (
                   <button
                     key={day.iso}
@@ -134,14 +135,14 @@ export function HomeDashboard({
                         />
                       );
                     })}
-                    <span className="mt-1 text-[10px] leading-none text-[#8a8a8a]">{day.iso.slice(8)}</span>
+                    <span className={`mt-1 text-[10px] leading-none text-[#8a8a8a] ${showDay ? "" : "max-sm:invisible"}`}>{day.iso.slice(8)}</span>
                     <span className="h-3 text-[9px] leading-none text-[#b0b0b0]">{monthStart ? monthShort(day.iso) : ""}</span>
                   </button>
                 );
               })}
             </div>
           </div>
-          <div className="mt-auto border-t border-[#f1f1ee] pt-4">
+          <div className="mt-4 border-t border-[#f1f1ee] pt-4">
             {activeDay ? (
               <>
                 <p className="text-sm font-medium text-[#171717]">
@@ -156,7 +157,7 @@ export function HomeDashboard({
           </div>
         </article>
 
-        <article className="rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(23,23,23,0.04)]">
+        <article className="flex h-full flex-col rounded-[28px] bg-white p-5 shadow-[0_10px_30px_rgba(23,23,23,0.04)]">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-lg font-semibold tracking-tight">Dosya dağılımı</h2>
@@ -259,14 +260,14 @@ function FanChart({ slices }: { slices: HomeSlice[] }) {
   const total = Math.max(1, slices.reduce((sum, slice) => sum + slice.count, 0));
   const max = Math.max(1, ...slices.map((slice) => slice.count));
   return (
-    <div className="relative mx-auto mt-4 h-56 w-full max-w-sm">
-      <svg viewBox="0 0 320 210" className="h-full w-full">
+    <div className="relative mx-auto mt-1 flex min-h-72 w-full flex-1 items-center justify-center">
+      <svg viewBox="8 32 312 174" className="h-full min-h-72 w-full">
         {slices.map((slice, index) => {
-          const start = -70 + index * (140 / Math.max(1, slices.length - 1 || 1));
-          const height = 46 + (slice.count / max) * 78;
+          const start = -68 + index * (136 / Math.max(1, slices.length - 1 || 1));
+          const height = 86 + (slice.count / max) * 58;
           return (
-            <g key={slice.label} transform={`translate(160 188) rotate(${start})`}>
-              <rect x="-16" y={-height} width="32" height={height} rx="16" fill={index % 2 === 0 ? "#171717" : "#f0c419"} />
+            <g key={slice.label} transform={`translate(160 186) rotate(${start})`}>
+              <rect x="-22" y={-height} width="44" height={height} rx="22" fill={index % 2 === 0 ? "#171717" : "#f0c419"} />
             </g>
           );
         })}
